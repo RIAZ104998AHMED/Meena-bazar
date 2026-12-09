@@ -194,7 +194,7 @@ fun CartScreen(ui: BazarUiState, onQuantity: (CartLine, Int) -> Unit, onCheckout
                         Text("${line.quantity}", Modifier.padding(horizontal = 16.dp))
                         OutlinedButton(onClick = { onQuantity(line, line.quantity + 1) }, enabled = !ui.busy && line.quantity < BazarRepository.MAX_QUANTITY, modifier = Modifier.semantics { contentDescription = "Increase ${line.product.name}, size ${line.size}" }, contentPadding = PaddingValues(0.dp)) { Text("+", fontSize = 20.sp) }
                         Spacer(Modifier.weight(1f))
-                        TextButton(onClick = { onQuantity(line, 0) }, enabled = !ui.busy) { Text("Remove") }
+                          TextButton(onClick = { onQuantity(line, 0) }, enabled = !ui.busy, modifier = Modifier.semantics { contentDescription = "Remove ${line.product.name}, size ${line.size}" }) { Text("Remove") }
                     }
                 }
             }
