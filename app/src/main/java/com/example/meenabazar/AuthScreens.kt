@@ -110,7 +110,7 @@ fun SignUpScreen(ui: BazarUiState, onBack: () -> Unit, onRegister: (Registration
         submitted = true
         if (AuthValidator.registration(data).isValid && !ui.busy) {
             focus.clearFocus()
-            onRegister(data)
+            onRegister(data.copy(fullName = data.fullName.trim(), email = data.email.trim()))
         }
     }
     AuthLayout("Find your everyday.", "Create an account and make yourself at home.", onBack, !ui.busy) {
