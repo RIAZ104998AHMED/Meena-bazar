@@ -44,4 +44,8 @@ class AuthValidatorTest {
         assertFalse(AuthValidator.login(LoginData("bad-email", "password")).isValid)
         assertTrue(AuthValidator.login(LoginData("amina@example.com", "password")).isValid)
     }
+
+    @Test fun loginAcceptsWhitespaceAroundEmail() {
+        assertTrue(AuthValidator.login(LoginData("  amina@example.com  ", "password")).isValid)
+    }
 }

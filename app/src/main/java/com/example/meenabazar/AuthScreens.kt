@@ -83,7 +83,7 @@ fun LoginFormScreen(ui: BazarUiState, onBack: () -> Unit, onLogin: (LoginData) -
         submitted = true
         if (AuthValidator.login(LoginData(email, password)).isValid && !ui.busy) {
             focus.clearFocus()
-            onLogin(LoginData(email, password))
+            onLogin(LoginData(email.trim(), password))
         }
     }
     AuthLayout("Welcome back.", "Your next favorite is waiting for you.", onBack, !ui.busy) {
