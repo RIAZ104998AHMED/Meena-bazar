@@ -12,7 +12,11 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:windowSoftInputMode="adjustResize"
+            android:windowSoftInputMode="adjustResize">
+        </activity>
+        <activity
+            android:name=".SplashActivity"
+            android:exported="true"
             android:theme="@style/Theme.Meenabazar.Splash">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
