@@ -1,0 +1,11 @@
+﻿<resources>
+    <style name="Theme.Meenabazar" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowActionModeOverlay">true</item>
+    </style>
+    <style name="Theme.Meenabazar.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#254D3E</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_brand</item>
+        <item name="postSplashScreenTheme">@style/Theme.Meenabazar</item>
+    </style>
+</resources>

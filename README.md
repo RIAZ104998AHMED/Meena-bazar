@@ -1,137 +1,110 @@
-# Meena Bazar – Android Shopping Application
+﻿# Meena Bazar
 
-## Project Overview
+An Android clothing-shopping app built with Kotlin and Jetpack Compose for the **Introduction to Software Engineering** course. This version completes the startup and authentication stage and provides a working offline shopping demonstration.
 
-Meena Bazar is an Android clothing-shopping application developed as part of the **Introduction to Software Engineering** course.
+## What works
 
-The project aims to provide a simple and user-friendly mobile shopping experience. Users can create accounts, browse clothing products, add items to their shopping bags, and place demonstration orders.
+- Branded Android splash screen and welcome page.
+- Registration with full-name, email, password and confirmation validation; inline errors and password visibility controls.
+- Login, duplicate-email detection, persistent local sessions and logout.
+- Guest browsing, eight sample clothing products, search and category filters.
+- Product details, size selection, persistent shopping bags and quantity controls.
+- Validated delivery forms, price breakdowns and demo checkout.
+- Per-customer order history and order confirmation.
+- Light/dark themes, scrollable forms, keyboard handling and system Back navigation.
 
-The application is developed using Kotlin and Jetpack Compose in Android Studio.
+**Scope:** Accounts, bags and orders are stored on the device. There is no server, payment gateway, real inventory or delivery service. Checkout explicitly creates a demo order. Clearing app data or uninstalling removes saved data. This is a course prototype, not a production commerce service.
 
-## Technologies Used
+## Run the app
 
-- **Programming Language:** Kotlin
-- **UI Framework:** Jetpack Compose
-- **Development Environment:** Android Studio
-- **Architecture:** MVVM (Model-View-ViewModel) with Repository
-- **Data Storage:** Local device storage
-- **Version Control:** Git and GitHub
+1. Open this repository root in Android Studio and let Gradle sync.
+2. Use JDK 17 or newer (Android Studio's bundled JDK works).
+3. Install Android SDK Platform 35 and accept SDK licenses. Let Android Studio generate the ignored `local.properties` file for your machine.
+4. Select an emulator/device running Android 9 (API 28) or newer and run the `app` configuration.
 
-## Main Features
+Only `:app` is included in the Gradle build. The existing Gradle wrapper and dependency versions are retained.
 
-### 1. Splash Screen and Welcome Screen
-- Displays Meena Bazar branding when the application starts.
-- Provides navigation to registration, login, and guest browsing.
+From PowerShell at the repository root:
 
-### 2. User Registration
-- Users can enter their full name, email address, and password.
-- Password confirmation is required.
-- Form validation displays errors for incorrect inputs.
-- Duplicate email registration is prevented.
+```powershell
+# If Java is not already configured:
+$env:JAVA_HOME = 'C:/Program Files/Android/Android Studio/jbr'
 
-### 3. User Login
-- Registered users can log in with their credentials.
-- Passwords are stored as salted hashes rather than plain text.
-- User sessions are saved locally.
-- Users can log out from the account section.
+./gradlew.bat assembleDebug
+./gradlew.bat testDebugUnitTest
+./gradlew.bat lintDebug
+./gradlew.bat connectedDebugAndroidTest  # requires a booted emulator/device
+```
 
-### 4. Product Catalogue
-- Displays eight sample clothing products.
-- Users can browse, search, and filter products by category.
-- Each product has a details screen.
-- Users can choose available clothing sizes.
+On macOS/Linux use `./gradlew` instead. The debug APK is generated at `app/build/outputs/apk/debug/app-debug.apk`.
 
-### 5. Shopping Bag
-- Users can add products to a shopping bag.
-- Product quantities can be adjusted.
-- The application calculates the total price.
-- Guest shopping bags can be transferred to registered accounts.
+## Try the complete flow
 
-### 6. Checkout
-- Users provide delivery information.
-- Input validation checks the required delivery fields.
-- The application calculates product totals and delivery charges.
-- Users can place demonstration orders.
+1. Choose **Explore as guest** and select **Sage Everyday Kurta**.
+2. Choose a size, add it to your bag and open **View bag**.
+3. Choose **Log in to checkout**, then **New here? Create account**.
+4. Enter your name, an email and a password of 8–128 characters; repeat the password. No email service is contacted.
+5. Your guest bag carries over to the new account. Continue to checkout.
+6. Enter a recipient, phone, street address and city. Review the total and choose **Place demo order**.
+7. Open **Orders** to see the saved order. Log out through **Account**, then log back in to verify persistence.
 
-### 7. Order History
-- Users can view their previously placed demonstration orders.
-- Orders are associated with the relevant customer.
-- Order information is saved locally.
+There are no preinstalled accounts. Use invented contact and address details for demonstrations.
 
-### 8. Additional Features
-- Light and dark themes.
-- Back navigation support.
-- Persistent local data storage.
-- Responsive scrolling and keyboard handling.
+## Chosen defaults
 
-## Project Architecture
+The brief did not specify pricing or a catalog. This implementation uses a small original sample collection, prices in Bangladeshi taka (BDT), an 80 BDT delivery fee and free demo delivery from 3,000 BDT. Sizes are product-specific and each size has a 10-item quantity limit. These are demonstration rules, not live stock or shipping estimates.
 
-The application follows an MVVM-style architecture with separate components for the user interface, application state, business logic, and local persistence.
+## Code organization
 
-Main components include:
+| File | Responsibility |
+| --- | --- |
+| [MainActivity.kt](app/src/main/java/com/example/meenabazar/MainActivity.kt) | Native splash, application shell, navigation and system Back |
+| [AuthScreens.kt](app/src/main/java/com/example/meenabazar/AuthScreens.kt) | Welcome, registration, login and reusable fields |
+| [AuthModels.kt](app/src/main/java/com/example/meenabazar/AuthModels.kt) | Authentication data and pure validation |
+| [ShopScreens.kt](app/src/main/java/com/example/meenabazar/ShopScreens.kt) | Catalog, product illustrations, bag, checkout, orders and account |
+| [ShopModels.kt](app/src/main/java/com/example/meenabazar/ShopModels.kt) | Sample catalog, delivery validation and integer-based pricing |
+| [BazarViewModel.kt](app/src/main/java/com/example/meenabazar/BazarViewModel.kt) | Screen state, serialized actions and background work |
+| [BazarRepository.kt](app/src/main/java/com/example/meenabazar/BazarRepository.kt) | Accounts, password hashing, customer bags and order transactions |
+| [LocalStorePersistence.kt](app/src/main/java/com/example/meenabazar/LocalStorePersistence.kt) | Versioned private JSON persistence |
+| [ui/theme/](app/src/main/java/com/example/meenabazar/ui/theme/) | Shared colors and typography |
 
-- `MainActivity.kt` – Application startup and navigation.
-- `AuthScreens.kt` – Login and registration screens.
-- `AuthModels.kt` – Authentication validation.
-- `ShopScreens.kt` – Product browsing, shopping bag, checkout, and orders.
-- `ShopModels.kt` – Catalogue and pricing logic.
-- `BazarViewModel.kt` – Application state management.
-- `BazarRepository.kt` – Accounts, bags, and order operations.
-- `LocalStorePersistence.kt` – Local data persistence.
+The UI observes an immutable `StateFlow`. The ViewModel survives rotation and runs password hashing and disk operations on an IO dispatcher. The repository validates operations independently of the UI. It saves the full next snapshot before changing in-memory state, so a failed checkout write keeps the bag intact. Cold launches restore the signed-in account, its bag and its orders; transient navigation starts at the storefront.
 
-## How to Run the Project
+Passwords are stored as salted PBKDF2-HMAC-SHA256 hashes (120,000 iterations), never as plaintext. Password fields are excluded from saved-instance-state bundles. Local data is excluded from Android backup and transfer. This local model is for demonstration; a real service must authenticate on a server.
 
-1. Download or clone the GitHub repository.
-2. Open the project in Android Studio.
-3. Allow Gradle to synchronize the project dependencies.
-4. Configure an Android emulator or connect an Android device.
-5. Run the `app` configuration.
-6. Explore the application features.
+## Verification
 
-**GitHub Repository:**
+JVM tests cover registration and login validation, salted hashes, duplicate accounts, login failures, customer isolation, guest-bag merging, size and quantity rules, delivery validation, totals, persisted sessions and failed checkout writes. Device tests cover form errors, navigation, search, a complete guest-to-registration-to-order journey, rotation and JSON persistence. UI tests reset the demo store, so run them on a test device.
 
-https://github.com/RIAZ104998AHMED/Meena-bazar
+Reports are generated under `app/build/reports/`. See the [course project report](docs/PROJECT_REPORT.md) for requirements, design and acceptance criteria.
 
-## Testing
+The completed verification passed **25 JVM tests and 5 Android device tests**, with a successful APK build and no lint errors. See [test results and screenshots](docs/TEST_RESULTS.md) for the exact command, environment and remaining lint advisories.
 
-The project documentation reports:
+## Remaining production work
 
-- 25 successful JVM tests.
-- 5 successful Android device tests.
-- Successful APK build.
-- No Android lint errors.
+A real launch needs an authenticated backend, server-side inventory and pricing, verified email/password recovery, secure payment integration, an order-fulfillment service and privacy/support policies. Social sign-in, real product photography and remote catalog administration are outside this offline version.
 
-Testing covers authentication validation, shopping bag operations, account isolation, order persistence, and navigation.
+## Branch workflow
 
-## Current Project Status
+Each requested feature branch is based on the complete `develop` application baseline because the pre-existing `main` tip contains only an older splash/source snapshot. `main` remains untouched and stable; no feature branch has been merged into it.
 
-The main shopping demonstration features are implemented.
+| Branch | Responsibility |
+| --- | --- |
+| `feature/splash-screen` | Isolate launcher startup and native splash handling |
+| `feature/authorization` | Improve authorization entry-point accessibility |
+| `feature/login` | Normalize login email input and test it |
+| `feature/signup` | Normalize registration identity fields |
+| `feature/home-screen` | Refresh storefront welcome copy |
+| `feature/product-catalog` | Use product-focused catalog labels |
+| `feature/product-images` | Track verified local photo requirements and licences |
+| `feature/product-categories` | Derive category filters from catalog data |
+| `feature/search` | Search product descriptions as well as names/categories |
+| `feature/shopping-cart` | Improve cart action accessibility |
+| `feature/navigation` | Expose bottom navigation destinations to accessibility services |
+| `feature/ui-improvements` | Repository hygiene and project documentation |
 
-The application currently works as an offline prototype. User accounts, shopping bags, and order history are stored locally on the device.
+Recommended integration order: splash → authorization → login → signup → home → catalog → images → categories → search → cart → navigation → UI improvements. Review and test each branch before a non-fast-forward merge into `main`.
 
-It does not currently support real online payments, a backend server, or live inventory management.
+## Product images and licences
 
-## Future Improvements
-
-Possible future improvements include:
-
-- Backend API and online database integration.
-- Secure online payment processing.
-- Real-time inventory management.
-- Password recovery and email verification.
-- Order tracking and delivery integration.
-- Additional product categories.
-
-## Conclusion
-
-Meena Bazar demonstrates the practical application of Android development, UI design, input validation, state management, local persistence, and software engineering principles.
-
-The project helped me gain experience in developing a functional Android shopping application and managing its source code using Git and GitHub.
-
-## Developer
-
-**GitHub:** RIAZ104998AHMED
-
-**Course:** Introduction to Software Engineering
-
-**Project Name:** Meena Bazar
+The current product visuals are original code-drawn clothing illustrations, not photographs. No grocery photograph is claimed as replaced until its creator, source URL, download date and reuse licence are verified. See [`docs/IMAGE_SOURCES.md`](docs/IMAGE_SOURCES.md). The next image branch should add optimized local assets under `app/src/main/res/drawable-nodpi/`; hot-linked, watermarked and AI-generated images are not acceptable.
