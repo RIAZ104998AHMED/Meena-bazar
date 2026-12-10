@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.ViewModelProvider
 import com.example.meenabazar.ui.theme.MeenaBazarTheme
 
@@ -64,6 +65,7 @@ fun MeenaBazarApp(viewModel: BazarViewModel) {
                         NavigationBarItem(
                             selected = ui.screen == destination,
                             enabled = !ui.busy,
+                            modifier = Modifier.semantics { contentDescription = label },
                             onClick = { viewModel.navigate(destination) },
                             icon = {
                                 Text(when (destination) {
