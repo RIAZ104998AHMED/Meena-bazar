@@ -83,7 +83,7 @@ fun LoginFormScreen(ui: BazarUiState, onBack: () -> Unit, onLogin: (LoginData) -
         submitted = true
         if (AuthValidator.login(LoginData(email, password)).isValid && !ui.busy) {
             focus.clearFocus()
-            onLogin(LoginData(email, password))
+            onLogin(LoginData(email.trim(), password))
         }
     }
     AuthLayout("Welcome back.", "Your next favorite is waiting for you.", onBack, !ui.busy) {
@@ -110,7 +110,7 @@ fun SignUpScreen(ui: BazarUiState, onBack: () -> Unit, onRegister: (Registration
         submitted = true
         if (AuthValidator.registration(data).isValid && !ui.busy) {
             focus.clearFocus()
-            onRegister(data)
+            onRegister(data.copy(fullName = data.fullName.trim(), email = data.email.trim()))
         }
     }
     AuthLayout("Find your everyday.", "Create an account and make yourself at home.", onBack, !ui.busy) {
