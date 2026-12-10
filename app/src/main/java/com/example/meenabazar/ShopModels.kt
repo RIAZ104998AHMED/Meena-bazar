@@ -30,7 +30,9 @@ object Catalog {
 
     fun search(query: String, category: String): List<Product> = products.filter {
         (category == "All" || it.category == category) &&
-            (it.name.contains(query.trim(), ignoreCase = true) || it.category.contains(query.trim(), ignoreCase = true))
+            (it.name.contains(query.trim(), ignoreCase = true) ||
+                it.category.contains(query.trim(), ignoreCase = true) ||
+                it.description.contains(query.trim(), ignoreCase = true))
     }
 }
 
