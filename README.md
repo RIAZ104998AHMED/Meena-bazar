@@ -83,3 +83,28 @@ The completed verification passed **25 JVM tests and 5 Android device tests**, w
 ## Remaining production work
 
 A real launch needs an authenticated backend, server-side inventory and pricing, verified email/password recovery, secure payment integration, an order-fulfillment service and privacy/support policies. Social sign-in, real product photography and remote catalog administration are outside this offline version.
+
+## Branch workflow
+
+Each requested feature branch is based on the complete `develop` application baseline because the pre-existing `main` tip contains only an older splash/source snapshot. `main` remains untouched and stable; no feature branch has been merged into it.
+
+| Branch | Responsibility |
+| --- | --- |
+| `feature/splash-screen` | Isolate launcher startup and native splash handling |
+| `feature/authorization` | Improve authorization entry-point accessibility |
+| `feature/login` | Normalize login email input and test it |
+| `feature/signup` | Normalize registration identity fields |
+| `feature/home-screen` | Refresh storefront welcome copy |
+| `feature/product-catalog` | Use product-focused catalog labels |
+| `feature/product-images` | Track verified local photo requirements and licences |
+| `feature/product-categories` | Derive category filters from catalog data |
+| `feature/search` | Search product descriptions as well as names/categories |
+| `feature/shopping-cart` | Improve cart action accessibility |
+| `feature/navigation` | Expose bottom navigation destinations to accessibility services |
+| `feature/ui-improvements` | Repository hygiene and project documentation |
+
+Recommended integration order: splash → authorization → login → signup → home → catalog → images → categories → search → cart → navigation → UI improvements. Review and test each branch before a non-fast-forward merge into `main`.
+
+## Product images and licences
+
+The current product visuals are original code-drawn clothing illustrations, not photographs. No grocery photograph is claimed as replaced until its creator, source URL, download date and reuse licence are verified. See [`docs/IMAGE_SOURCES.md`](docs/IMAGE_SOURCES.md). The next image branch should add optimized local assets under `app/src/main/res/drawable-nodpi/`; hot-linked, watermarked and AI-generated images are not acceptable.
