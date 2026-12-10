@@ -25,7 +25,7 @@ object Catalog {
         Product("scarf-clay", "Clay Woven Scarf", "Accessories", 590, 0xFFB97F65, "scarf", "A light, textured woven scarf that adds warmth and a finishing touch to your favorite outfits.", listOf("One size")),
         Product("tee-forest", "Little Explorer Tee", "Kids", 690, 0xFF6E8774, "tee", "Soft cotton, a classic fit and a forest-green finish. Ready for a full day of exploring.", listOf("2–3Y", "4–5Y", "6–7Y", "8–9Y"))
     )
-    val categories = listOf("All", "Women", "Men", "Kids", "Accessories")
+    val categories: List<String> = listOf("All") + products.map(Product::category).distinct()
     fun find(id: String): Product? = products.find { it.id == id }
 
     fun search(query: String, category: String): List<Product> = products.filter {
