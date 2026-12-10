@@ -62,7 +62,7 @@ fun ShopScreen(onProduct: (Product) -> Unit) {
             }
         }
         item(span = { GridItemSpan(maxLineSpan) }) {
-            OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), label = { Text("Search clothing") }, singleLine = true, shape = RoundedCornerShape(16.dp), trailingIcon = if (query.isNotEmpty()) ({ TextButton(onClick = { query = "" }) { Text("Clear") } }) else null)
+            OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), label = { Text("Search products") }, singleLine = true, shape = RoundedCornerShape(16.dp), trailingIcon = if (query.isNotEmpty()) ({ TextButton(onClick = { query = "" }) { Text("Clear") } }) else null)
         }
         item(span = { GridItemSpan(maxLineSpan) }) {
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -71,8 +71,8 @@ fun ShopScreen(onProduct: (Product) -> Unit) {
         }
         item(span = { GridItemSpan(maxLineSpan) }) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text(if (query.isBlank() && category == "All") "Made for your everyday" else "$category styles", style = MaterialTheme.typography.titleLarge, fontFamily = FontFamily.Serif, modifier = Modifier.weight(1f).semantics { heading() })
-                Text("${products.size} pieces", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(if (query.isBlank() && category == "All") "Made for your everyday" else "$category products", style = MaterialTheme.typography.titleLarge, fontFamily = FontFamily.Serif, modifier = Modifier.weight(1f).semantics { heading() })
+                Text("${products.size} items", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         if (products.isEmpty()) {
