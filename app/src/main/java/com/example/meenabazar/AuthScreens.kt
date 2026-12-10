@@ -44,10 +44,10 @@ fun LoginScreen(onSignUpClick: () -> Unit, onLoginClick: () -> Unit, onGuestClic
             Text("A little more\nyou.", color = Color.White, fontFamily = FontFamily.Serif, fontSize = 56.sp, lineHeight = 60.sp)
             Text("Thoughtful styles. Everyday stories.\nDiscover clothing that feels like you.", color = Color.White.copy(alpha = .9f), style = MaterialTheme.typography.bodyLarge)
             Spacer(Modifier.height(32.dp))
-            Button(onClick = onSignUpClick, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFF0DFC2), contentColor = Forest)) {
+            Button(onClick = onSignUpClick, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).semantics { contentDescription = "Create account" }, colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFF0DFC2), contentColor = Forest)) {
                 Text("Create account")
             }
-            OutlinedButton(onClick = onLoginClick, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp), colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White)) { Text("Log in") }
+            OutlinedButton(onClick = onLoginClick, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).semantics { contentDescription = "Log in" }, colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White)) { Text("Log in") }
             TextButton(onClick = onGuestClick, modifier = Modifier.align(Alignment.CenterHorizontally), colors = ButtonDefaults.textButtonColors(contentColor = Color.White)) { Text("Explore as guest →") }
             Text("A clothing store, made for your everyday.", color = Color.White.copy(alpha = .8f), style = MaterialTheme.typography.bodySmall)
         }
