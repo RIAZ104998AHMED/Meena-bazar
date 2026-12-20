@@ -1,6 +1,7 @@
 package com.example.meenabazar
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -24,6 +25,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
@@ -42,7 +45,12 @@ import java.util.Date
 fun ShopScreen(onProduct: (Product) -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
     var category by rememberSaveable { mutableStateOf("All") }
-    val products = remember(query, category) { Catalog.search(query, category) }
+    var sort by rememberSaveable { mutableStateOf(CatalogSort.FEATURED) }
+    var favoritesOnly by rememberSaveable { mutableStateOf(false) }
+    var favoriteIds by remember { mutableStateOf<Set<String>>(emptySet()) }
+    val products = remember(query, category, sort, favoritesOnly, favoriteIds) {
+        Catalog.sort(Catalog.search(query, category).filter { !favoritesOnly || it.id in favoriteIds }, sort)
+    }
     LazyVerticalGrid(
         columns = GridCells.Adaptive(150.dp),
         contentPadding = PaddingValues(20.dp),
@@ -67,6 +75,20 @@ fun ShopScreen(onProduct: (Product) -> Unit) {
         item(span = { GridItemSpan(maxLineSpan) }) {
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(Catalog.categories) { choice -> FilterChip(selected = category == choice, onClick = { category = choice }, label = { Text(choice) }) }
+                item {
+                    FilterChip(selected = favoritesOnly, onClick = { favoritesOnly = !favoritesOnly }, label = { Text("Favorites") })
+                }
+            }
+        }
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(CatalogSort.entries.toList()) { choice ->
+                    FilterChip(
+                        selected = sort == choice,
+                        onClick = { sort = choice },
+                        label = { Text(choice.label()) }
+                    )
+                }
             }
         }
         item(span = { GridItemSpan(maxLineSpan) }) {
@@ -84,6 +106,12 @@ fun ShopScreen(onProduct: (Product) -> Unit) {
             Card(onClick = { onProduct(product) }, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), shape = RoundedCornerShape(16.dp)) {
                 ProductArtwork(product, Modifier.fillMaxWidth().aspectRatio(.82f))
                 Column(Modifier.padding(top = 12.dp, bottom = 4.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                        IconButton(
+                            onClick = { favoriteIds = if (product.id in favoriteIds) favoriteIds - product.id else favoriteIds + product.id },
+                            modifier = Modifier.semantics { contentDescription = if (product.id in favoriteIds) "Remove ${product.name} from favorites" else "Add ${product.name} to favorites" }
+                        ) { Text(if (product.id in favoriteIds) "♥" else "♡", fontSize = 22.sp) }
+                    }
                     Text(product.category.uppercase(), style = MaterialTheme.typography.labelSmall, letterSpacing = 1.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(product.name, style = MaterialTheme.typography.titleSmall, minLines = 2)
                     Text(money(product.price), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
@@ -96,9 +124,25 @@ fun ShopScreen(onProduct: (Product) -> Unit) {
     }
 }
 
+private fun CatalogSort.label(): String = when (this) {
+    CatalogSort.FEATURED -> "Featured"
+    CatalogSort.PRICE_LOW_TO_HIGH -> "Price ↑"
+    CatalogSort.PRICE_HIGH_TO_LOW -> "Price ↓"
+    CatalogSort.NAME -> "Name"
+}
+
 /** Original code-drawn product illustrations, available without a network connection. */
 @Composable
 fun ProductArtwork(product: Product, modifier: Modifier = Modifier, background: Boolean = true) {
+    if (product.photoRes != 0) {
+        Image(
+            painter = painterResource(product.photoRes),
+            contentDescription = "${product.category} clothing photo for ${product.name}",
+            contentScale = ContentScale.Crop,
+            modifier = modifier.background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(16.dp))
+        )
+        return
+    }
     val cloth = Color(product.color)
     val backdrop = MaterialTheme.colorScheme.surfaceVariant
     Canvas(modifier.semantics { contentDescription = "${product.name} illustration" }.then(if (background) Modifier.background(backdrop, RoundedCornerShape(16.dp)) else Modifier)) {

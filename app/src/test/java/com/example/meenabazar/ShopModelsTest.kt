@@ -9,6 +9,15 @@ class ShopModelsTest {
         assertTrue(Catalog.search("SAGE", "Men").isEmpty())
         assertEquals(8, Catalog.search("", "All").size)
         assertEquals(2, Catalog.search("kids", "Kids").size)
+        assertEquals(2, Catalog.search("breathable", "All").size)
+    }
+
+    @Test fun catalogSortsProductsWithoutChangingTheSourceOrder() {
+        val source = Catalog.search("", "All")
+        assertEquals("Clay Woven Scarf", Catalog.sort(source, CatalogSort.PRICE_LOW_TO_HIGH).first().name)
+        assertEquals("Rose Linen Dress", Catalog.sort(source, CatalogSort.PRICE_HIGH_TO_LOW).first().name)
+        assertEquals("Clay Woven Scarf", Catalog.sort(source, CatalogSort.NAME).first().name)
+        assertEquals(source.first(), Catalog.sort(source, CatalogSort.FEATURED).first())
     }
 
     @Test fun deliveryIsFreeAtThresholdAndForEmptyCart() {
