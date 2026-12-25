@@ -115,7 +115,8 @@ fun MeenaBazarApp(viewModel: BazarViewModel) {
                         ScreenState.PRODUCT -> ProductScreen(ui, viewModel::addToCart) { viewModel.navigate(ScreenState.CART) }
                         ScreenState.CART -> CartScreen(ui, viewModel::changeQuantity, { viewModel.navigate(ScreenState.CHECKOUT) }) { viewModel.navigate(ScreenState.SHOP) }
                         ScreenState.CHECKOUT -> CheckoutScreen(ui, viewModel::placeOrder)
-                        ScreenState.ORDERS -> OrdersScreen(ui, { viewModel.navigate(ScreenState.SHOP) }) { viewModel.navigate(ScreenState.LOGIN) }
+                        ScreenState.ORDERS -> OrdersScreen(ui, { viewModel.navigate(ScreenState.SHOP) }, { viewModel.navigate(ScreenState.LOGIN) }, viewModel::openTracking)
+                        ScreenState.TRACKING -> TrackingScreen(ui.selectedOrder)
                         ScreenState.ORDER_SUCCESS -> OrderSuccessScreen(ui.lastOrder, { viewModel.navigate(ScreenState.ORDERS) }) { viewModel.navigate(ScreenState.SHOP) }
                         ScreenState.ACCOUNT -> AccountScreen(ui, { viewModel.navigate(ScreenState.LOGIN) }, { viewModel.navigate(ScreenState.SIGN_UP) }, { viewModel.navigate(ScreenState.ORDERS) }, viewModel::logout)
                     }

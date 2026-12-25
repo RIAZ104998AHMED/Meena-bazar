@@ -19,6 +19,7 @@ data class BazarUiState(
     val cart: List<CartLine> = emptyList(),
     val orders: List<Order> = emptyList(),
     val favoriteIds: Set<String> = emptySet(),
+    val selectedOrder: Order? = null,
     val selectedProduct: Product = Catalog.products.first(),
     val lastOrder: Order? = null,
     val error: String? = null,
@@ -99,6 +100,10 @@ class BazarViewModel(application: Application) : AndroidViewModel(application) {
         mutableUi.value = mutableUi.value.copy(
             favoriteIds = if (productId in favorites) favorites - productId else favorites + productId
         )
+    }
+
+    fun openTracking(order: Order) {
+        if (!mutableUi.value.busy) mutableUi.value = mutableUi.value.copy(screen = ScreenState.TRACKING, selectedOrder = order, error = null, notice = null)
     }
 
     private fun perform(success: () -> Unit = {}, action: (BazarRepository) -> Unit) {

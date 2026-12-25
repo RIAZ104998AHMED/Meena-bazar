@@ -334,7 +334,7 @@ fun CheckoutScreen(ui: BazarUiState, onPlaceOrder: (ShippingAddress) -> Unit) {
 }
 
 @Composable
-fun OrdersScreen(ui: BazarUiState, onShop: () -> Unit, onLogin: () -> Unit) {
+fun OrdersScreen(ui: BazarUiState, onShop: () -> Unit, onLogin: () -> Unit, onTrack: (Order) -> Unit) {
     if (ui.customerEmail == null) {
         EmptyState("Your stories start here.", "Log in to see the demo orders saved for your account.", "Log in", onLogin)
     } else if (ui.orders.isEmpty()) {
@@ -342,13 +342,13 @@ fun OrdersScreen(ui: BazarUiState, onShop: () -> Unit, onLogin: () -> Unit) {
     } else {
         LazyColumn(contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
             item { Text("Your orders", style = MaterialTheme.typography.headlineLarge, fontFamily = FontFamily.Serif) }
-            items(ui.orders, key = { it.id }) { order -> OrderCard(order) }
+            items(ui.orders, key = { it.id }) { order -> OrderCard(order, onTrack) }
         }
     }
 }
 
 @Composable
-fun OrderCard(order: Order) {
+fun OrderCard(order: Order, onTrack: ((Order) -> Unit)? = null) {
     OutlinedCard(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp)) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(order.id, style = MaterialTheme.typography.titleMedium)
@@ -362,6 +362,40 @@ fun OrderCard(order: Order) {
             PriceRow("Total", money(order.total), emphasis = true)
             Text("${order.shipping.fullName}\n${order.shipping.address}, ${order.shipping.city}\n${order.shipping.phone}", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
             Text("No payment collected. No delivery scheduled.", style = MaterialTheme.typography.bodySmall)
+            onTrack?.let { track ->
+                OutlinedButton(onClick = { track(order) }, modifier = Modifier.fillMaxWidth()) { Text("View delivery timeline") }
+            }
+        }
+    }
+}
+
+@Composable
+fun TrackingScreen(order: Order?) {
+    if (order == null) {
+        EmptyState("No delivery to track", "Choose an order from your order history first.", "View orders") { }
+        return
+    }
+    val steps = listOf("Order confirmed" to "Your order is safely saved.", "Preparing your parcel" to "Our team is getting everything ready.", "On the way" to "Delivery updates will appear here.", "Delivered" to "Enjoy your new everyday favorite.")
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+        Text("Delivery timeline", style = MaterialTheme.typography.headlineLarge, fontFamily = FontFamily.Serif)
+        Text("${order.id}  ·  ${order.shipping.city}", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = RoundedCornerShape(20.dp)) {
+            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("DEMO DELIVERY", style = MaterialTheme.typography.labelMedium, letterSpacing = 2.sp, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                Text("This is a preview of the delivery experience.", color = MaterialTheme.colorScheme.onPrimaryContainer)
+            }
+        }
+        steps.forEachIndexed { index, (title, detail) ->
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.Top) {
+                Surface(shape = RoundedCornerShape(50), color = if (index == 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.size(32.dp)) {
+                    Box(contentAlignment = Alignment.Center) { Text(if (index == 0) "✓" else "${index + 1}", color = if (index == 0) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant) }
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(title, style = MaterialTheme.typography.titleMedium)
+                    Text(detail, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            if (index < steps.lastIndex) HorizontalDivider(Modifier.padding(start = 16.dp))
         }
     }
 }
