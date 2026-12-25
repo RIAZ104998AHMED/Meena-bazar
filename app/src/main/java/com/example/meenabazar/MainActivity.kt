@@ -33,7 +33,7 @@ class MainActivity : ComponentActivity() {
 fun MeenaBazarApp(viewModel: BazarViewModel) {
     val ui by viewModel.ui.collectAsState()
     val authentication = ui.screen in listOf(ScreenState.AUTHORIZATION, ScreenState.LOGIN, ScreenState.SIGN_UP)
-    val tabs = listOf(ScreenState.SHOP, ScreenState.CART, ScreenState.ORDERS, ScreenState.ACCOUNT)
+    val tabs = listOf(ScreenState.SHOP, ScreenState.FAVORITES, ScreenState.CART, ScreenState.ORDERS, ScreenState.ACCOUNT)
     BackHandler(enabled = ui.busy || ui.screen !in listOf(ScreenState.AUTHORIZATION, ScreenState.SHOP)) {
         if (!ui.busy) viewModel.back()
     }
@@ -59,6 +59,7 @@ fun MeenaBazarApp(viewModel: BazarViewModel) {
                     tabs.forEach { destination ->
                         val label = when (destination) {
                             ScreenState.SHOP -> "Explore"
+                            ScreenState.FAVORITES -> "Saved"
                             ScreenState.CART -> "Bag"
                             ScreenState.ORDERS -> "Orders"
                             else -> "Account"
@@ -71,6 +72,7 @@ fun MeenaBazarApp(viewModel: BazarViewModel) {
                             icon = {
                                 Text(when (destination) {
                                     ScreenState.SHOP -> "⌂"
+                                    ScreenState.FAVORITES -> "♥"
                                     ScreenState.CART -> if (ui.cart.isEmpty()) "◇" else "${ui.cart.sumOf { it.quantity }}"
                                     ScreenState.ORDERS -> "≡"
                                     else -> "○"
@@ -108,7 +110,8 @@ fun MeenaBazarApp(viewModel: BazarViewModel) {
                         )
                         ScreenState.LOGIN -> LoginFormScreen(ui, viewModel::back, viewModel::login) { viewModel.navigate(ScreenState.SIGN_UP) }
                         ScreenState.SIGN_UP -> SignUpScreen(ui, viewModel::back, viewModel::register) { viewModel.navigate(ScreenState.LOGIN) }
-                        ScreenState.SHOP -> ShopScreen(viewModel::openProduct)
+                        ScreenState.SHOP -> ShopScreen(viewModel::openProduct, ui.favoriteIds, viewModel::toggleFavorite)
+                        ScreenState.FAVORITES -> FavoritesScreen(ui, viewModel::openProduct, viewModel::toggleFavorite) { viewModel.navigate(ScreenState.SHOP) }
                         ScreenState.PRODUCT -> ProductScreen(ui, viewModel::addToCart) { viewModel.navigate(ScreenState.CART) }
                         ScreenState.CART -> CartScreen(ui, viewModel::changeQuantity, { viewModel.navigate(ScreenState.CHECKOUT) }) { viewModel.navigate(ScreenState.SHOP) }
                         ScreenState.CHECKOUT -> CheckoutScreen(ui, viewModel::placeOrder)

@@ -18,6 +18,7 @@ data class BazarUiState(
     val customerEmail: String? = null,
     val cart: List<CartLine> = emptyList(),
     val orders: List<Order> = emptyList(),
+    val favoriteIds: Set<String> = emptySet(),
     val selectedProduct: Product = Catalog.products.first(),
     val lastOrder: Order? = null,
     val error: String? = null,
@@ -91,6 +92,13 @@ class BazarViewModel(application: Application) : AndroidViewModel(application) {
 
     fun openProduct(product: Product) {
         if (!mutableUi.value.busy) mutableUi.value = mutableUi.value.copy(screen = ScreenState.PRODUCT, selectedProduct = product, error = null, notice = null)
+    }
+
+    fun toggleFavorite(productId: String) {
+        val favorites = mutableUi.value.favoriteIds
+        mutableUi.value = mutableUi.value.copy(
+            favoriteIds = if (productId in favorites) favorites - productId else favorites + productId
+        )
     }
 
     private fun perform(success: () -> Unit = {}, action: (BazarRepository) -> Unit) {

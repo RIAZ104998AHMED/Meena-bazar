@@ -42,12 +42,11 @@ import java.text.DateFormat
 import java.util.Date
 
 @Composable
-fun ShopScreen(onProduct: (Product) -> Unit) {
+fun ShopScreen(onProduct: (Product) -> Unit, favoriteIds: Set<String> = emptySet(), onToggleFavorite: (String) -> Unit = {}) {
     var query by rememberSaveable { mutableStateOf("") }
     var category by rememberSaveable { mutableStateOf("All") }
     var sort by rememberSaveable { mutableStateOf(CatalogSort.FEATURED) }
     var favoritesOnly by rememberSaveable { mutableStateOf(false) }
-    var favoriteIds by remember { mutableStateOf<Set<String>>(emptySet()) }
     val products = remember(query, category, sort, favoritesOnly, favoriteIds) {
         Catalog.sort(Catalog.search(query, category).filter { !favoritesOnly || it.id in favoriteIds }, sort)
     }
@@ -108,7 +107,7 @@ fun ShopScreen(onProduct: (Product) -> Unit) {
                 Column(Modifier.padding(top = 12.dp, bottom = 4.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                         IconButton(
-                            onClick = { favoriteIds = if (product.id in favoriteIds) favoriteIds - product.id else favoriteIds + product.id },
+                            onClick = { onToggleFavorite(product.id) },
                             modifier = Modifier.semantics { contentDescription = if (product.id in favoriteIds) "Remove ${product.name} from favorites" else "Add ${product.name} to favorites" }
                         ) { Text(if (product.id in favoriteIds) "♥" else "♡", fontSize = 22.sp) }
                     }
@@ -120,6 +119,41 @@ fun ShopScreen(onProduct: (Product) -> Unit) {
         }
         item(span = { GridItemSpan(maxLineSpan) }) {
             Text("Thoughtfully chosen, comfortably worn.\nFree delivery on demo orders from ${money(Pricing.freeDeliveryThreshold)}.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
+@Composable
+fun FavoritesScreen(ui: BazarUiState, onProduct: (Product) -> Unit, onToggleFavorite: (String) -> Unit, onExplore: () -> Unit) {
+    val products = Catalog.products.filter { it.id in ui.favoriteIds }
+    if (products.isEmpty()) {
+        EmptyState("Your saved styles", "Tap the heart on any product to keep it here for later.", "Explore styles", onExplore)
+        return
+    }
+    LazyVerticalGrid(
+        columns = GridCells.Adaptive(150.dp),
+        contentPadding = PaddingValues(20.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        verticalArrangement = Arrangement.spacedBy(20.dp)
+    ) {
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("SAVED FOR LATER", style = MaterialTheme.typography.labelMedium, letterSpacing = 2.sp, color = MaterialTheme.colorScheme.primary)
+                Text("Your edit", style = MaterialTheme.typography.headlineLarge, fontFamily = FontFamily.Serif)
+                Text("${products.size} style${if (products.size == 1) "" else "s"} ready when you are.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        items(products, key = { it.id }) { product ->
+            Card(onClick = { onProduct(product) }, shape = RoundedCornerShape(16.dp)) {
+                ProductArtwork(product, Modifier.fillMaxWidth().aspectRatio(.82f))
+                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text(product.name, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, minLines = 2)
+                        IconButton(onClick = { onToggleFavorite(product.id) }) { Text("♥", fontSize = 22.sp) }
+                    }
+                    Text(money(product.price), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                }
+            }
         }
     }
 }
