@@ -118,7 +118,8 @@ fun MeenaBazarApp(viewModel: BazarViewModel) {
                         ScreenState.ORDERS -> OrdersScreen(ui, { viewModel.navigate(ScreenState.SHOP) }, { viewModel.navigate(ScreenState.LOGIN) }, viewModel::openTracking)
                         ScreenState.TRACKING -> TrackingScreen(ui.selectedOrder)
                         ScreenState.ORDER_SUCCESS -> OrderSuccessScreen(ui.lastOrder, { viewModel.navigate(ScreenState.ORDERS) }) { viewModel.navigate(ScreenState.SHOP) }
-                        ScreenState.ACCOUNT -> AccountScreen(ui, { viewModel.navigate(ScreenState.LOGIN) }, { viewModel.navigate(ScreenState.SIGN_UP) }, { viewModel.navigate(ScreenState.ORDERS) }, viewModel::logout)
+                        ScreenState.ACCOUNT -> AccountScreen(ui, { viewModel.navigate(ScreenState.LOGIN) }, { viewModel.navigate(ScreenState.SIGN_UP) }, { viewModel.navigate(ScreenState.ORDERS) }, { viewModel.navigate(ScreenState.HELP) }, viewModel::logout)
+                        ScreenState.HELP -> HelpScreen()
                     }
                 }
             }

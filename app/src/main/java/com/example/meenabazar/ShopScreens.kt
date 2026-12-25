@@ -413,7 +413,7 @@ fun OrderSuccessScreen(order: Order?, onOrders: () -> Unit, onShop: () -> Unit) 
 }
 
 @Composable
-fun AccountScreen(ui: BazarUiState, onLogin: () -> Unit, onRegister: () -> Unit, onOrders: () -> Unit, onLogout: () -> Unit) {
+fun AccountScreen(ui: BazarUiState, onLogin: () -> Unit, onRegister: () -> Unit, onOrders: () -> Unit, onHelp: () -> Unit, onLogout: () -> Unit) {
     var confirmLogout by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
         Text("Your little corner.", style = MaterialTheme.typography.headlineLarge, fontFamily = FontFamily.Serif)
@@ -425,6 +425,7 @@ fun AccountScreen(ui: BazarUiState, onLogin: () -> Unit, onRegister: () -> Unit,
             Text(ui.customerName.orEmpty(), style = MaterialTheme.typography.headlineSmall)
             Text(ui.customerEmail, color = MaterialTheme.colorScheme.onSurfaceVariant)
             PrimaryAction("My orders", onClick = onOrders)
+            OutlinedButton(onClick = onHelp, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("Help center") }
             OutlinedButton(onClick = { confirmLogout = true }, enabled = !ui.busy, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("Log out") }
         }
         HorizontalDivider()
